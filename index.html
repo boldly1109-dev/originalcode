@@ -1,596 +1,896 @@
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JS 알고리즘 워크북</title>
+<title>마이 오리지널 코드 워크북</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Syne:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg: #0e0e10;
-  --bg2: #16161a;
-  --bg3: #1e1e24;
-  --border: rgba(255,255,255,0.07);
-  --border2: rgba(255,255,255,0.13);
-  --text: #e8e8f0;
-  --text2: #8888a0;
-  --text3: #555568;
-  --accent: #7c6fcd;
-  --accent2: #a89fe8;
-  --green: #3dd68c;
-  --red: #f87171;
-  --amber: #fbbf24;
-  --easy: #3dd68c;
-  --med: #fbbf24;
-  --hard: #f87171;
-  --mono: 'JetBrains Mono', monospace;
-  --sans: 'Syne', sans-serif;
+  --navy: #1a1f6e;
+  --blue: #2b35b8;
+  --purple: #6b5bb8;
+  --purple-light: #e8e4f8;
+  --purple-mid: #c4baf0;
+  --gray-bg: #f4f4f2;
+  --gray-line: #d0cfc8;
+  --text: #1a1a2e;
+  --text2: #4a4a6a;
+  --text3: #8888a8;
+  --white: #ffffff;
+  --sans: 'Noto Sans KR', sans-serif;
+  --serif: 'Noto Serif KR', serif;
 }
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--sans); }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--sans);
+  background: var(--gray-bg);
+  color: var(--text);
+  min-height: 100vh;
+}
 
-/* ── LAYOUT ── */
-.app { display: flex; height: 100dvh; overflow: hidden; }
-.sidebar {
-  width: 260px; flex-shrink: 0;
-  background: var(--bg2);
-  border-right: 1px solid var(--border);
-  display: flex; flex-direction: column;
-  transition: transform 0.28s cubic-bezier(.4,0,.2,1);
-  z-index: 20;
+/* ── TOP NAV ── */
+.topnav {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--navy);
+  display: flex; align-items: center; gap: 0;
+  overflow-x: auto; padding: 0 16px;
+  border-bottom: 3px solid var(--blue);
+  scrollbar-width: none;
 }
-.main { flex: 1; display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
-
-/* ── SIDEBAR HEADER ── */
-.sb-head {
-  padding: 20px 20px 14px;
-  border-bottom: 1px solid var(--border);
+.topnav::-webkit-scrollbar { display: none; }
+.nav-logo {
+  font-size: 11px; font-weight: 700; letter-spacing: .1em;
+  color: rgba(255,255,255,0.5); white-space: nowrap;
+  padding: 14px 16px 14px 0;
+  border-right: 1px solid rgba(255,255,255,0.1);
+  margin-right: 8px;
 }
-.sb-logo {
-  font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
-  color: var(--accent2); margin-bottom: 4px;
-}
-.sb-title { font-size: 18px; font-weight: 700; color: var(--text); line-height: 1.2; }
-.sb-stats { margin-top: 10px; display: flex; gap: 10px; }
-.stat { font-size: 11px; color: var(--text2); }
-.stat b { color: var(--text); font-weight: 500; }
-
-/* ── TOPIC LIST ── */
-.topic-list { flex: 1; overflow-y: auto; padding: 8px 0; }
-.topic-list::-webkit-scrollbar { width: 3px; }
-.topic-list::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
-.topic-group-label {
-  font-size: 9px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
-  color: var(--text3); padding: 12px 20px 4px;
-}
-.topic-item {
-  padding: 9px 20px; cursor: pointer;
-  display: flex; align-items: center; gap: 10px;
-  transition: background 0.15s;
-}
-.topic-item:hover { background: rgba(255,255,255,0.04); }
-.topic-item.active { background: rgba(124,111,205,0.15); }
-.topic-item.active .ti-name { color: var(--accent2); }
-.ti-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; background: var(--border2); }
-.ti-dot.done { background: var(--green); }
-.ti-dot.fail { background: var(--red); }
-.ti-name { font-size: 13px; color: var(--text); flex: 1; }
-.ti-badge {
-  font-size: 9px; font-weight: 700; padding: 2px 7px; border-radius: 20px;
-  letter-spacing: .04em;
-}
-.ti-badge.easy { background: rgba(61,214,140,.12); color: var(--easy); }
-.ti-badge.med  { background: rgba(251,191,36,.12); color: var(--med); }
-.ti-badge.hard { background: rgba(248,113,113,.12); color: var(--hard); }
-
-/* ── TOP BAR ── */
-.topbar {
-  padding: 12px 16px; border-bottom: 1px solid var(--border);
-  display: flex; align-items: center; gap: 10px; flex-shrink: 0;
-  background: var(--bg2);
-}
-.menu-btn {
-  display: none; background: none; border: none; cursor: pointer;
-  color: var(--text2); font-size: 20px; padding: 2px 6px; border-radius: 6px;
-  line-height: 1;
-}
-.prob-title { flex: 1; font-size: 14px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.diff-badge {
-  font-size: 10px; font-weight: 700; padding: 3px 10px; border-radius: 20px; flex-shrink: 0;
-}
-.diff-badge.easy { background: rgba(61,214,140,.12); color: var(--easy); }
-.diff-badge.med  { background: rgba(251,191,36,.12); color: var(--med); }
-.diff-badge.hard { background: rgba(248,113,113,.12); color: var(--hard); }
 .nav-btn {
-  background: none; border: 1px solid var(--border2); color: var(--text2);
-  font-size: 12px; font-family: var(--sans); padding: 5px 12px; border-radius: 7px;
-  cursor: pointer; flex-shrink: 0; transition: all 0.15s;
-}
-.nav-btn:hover { border-color: var(--accent); color: var(--accent2); }
-.save-pill {
-  font-size: 11px; color: var(--text3); flex-shrink: 0;
-  display: flex; align-items: center; gap: 4px;
-}
-
-/* ── BODY ── */
-.body { flex: 1; display: flex; min-height: 0; overflow: hidden; }
-
-/* ── LEFT PANE ── */
-.left-pane {
-  width: 260px; flex-shrink: 0;
-  border-right: 1px solid var(--border);
-  overflow-y: auto; padding: 18px;
-  display: flex; flex-direction: column; gap: 14px;
-}
-.left-pane::-webkit-scrollbar { width: 3px; }
-.left-pane::-webkit-scrollbar-thumb { background: var(--border2); }
-.section-label {
-  font-size: 9px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
-  color: var(--text3); margin-bottom: 6px;
-}
-.prob-desc { font-size: 12.5px; color: var(--text2); line-height: 1.7; }
-.ex-block {
-  background: var(--bg3); border: 1px solid var(--border);
-  border-radius: 8px; padding: 10px 12px;
-}
-.ex-io {
-  font-family: var(--mono); font-size: 11px; color: var(--text2); line-height: 1.7;
-}
-.ex-io span { color: var(--text); }
-.hint-toggle {
-  background: none; border: 1px solid var(--border2);
-  color: var(--text2); font-size: 12px; font-family: var(--sans);
-  padding: 7px 12px; border-radius: 8px; cursor: pointer;
-  text-align: left; display: flex; align-items: center; gap: 6px;
-  transition: all 0.15s; width: 100%;
-}
-.hint-toggle:hover { border-color: var(--accent); color: var(--accent2); }
-.hint-box {
-  font-size: 12px; color: var(--text2); line-height: 1.65;
-  background: rgba(124,111,205,0.08);
-  border-left: 2px solid var(--accent);
-  border-radius: 0 8px 8px 0;
-  padding: 10px 12px;
-  display: none;
-}
-
-/* ── RIGHT PANE ── */
-.right-pane { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-.editor-wrap { flex: 1; position: relative; min-height: 0; }
-textarea#code {
-  width: 100%; height: 100%; resize: none;
-  border: none; outline: none;
-  background: var(--bg); color: var(--text);
-  font-family: var(--mono); font-size: 13px; line-height: 1.75;
-  padding: 18px; tab-size: 2;
-  caret-color: var(--accent2);
-}
-textarea#code::selection { background: rgba(124,111,205,0.3); }
-
-.run-bar {
-  padding: 10px 14px; border-top: 1px solid var(--border);
-  display: flex; gap: 8px; align-items: center;
-  background: var(--bg2); flex-shrink: 0;
-}
-.run-btn {
-  background: var(--accent); color: #fff;
-  border: none; font-family: var(--sans); font-size: 13px; font-weight: 700;
-  padding: 8px 18px; border-radius: 8px; cursor: pointer;
-  display: flex; align-items: center; gap: 6px;
-  transition: background 0.15s, transform 0.1s;
-}
-.run-btn:hover { background: var(--accent2); color: var(--bg); }
-.run-btn:active { transform: scale(0.97); }
-.reset-btn {
-  background: none; border: 1px solid var(--border2);
-  color: var(--text2); font-family: var(--sans); font-size: 12px;
-  padding: 7px 14px; border-radius: 8px; cursor: pointer;
+  background: none; border: none; cursor: pointer;
+  font-family: var(--sans); font-size: 12px;
+  color: rgba(255,255,255,0.55);
+  padding: 14px 12px; white-space: nowrap;
+  border-bottom: 3px solid transparent; margin-bottom: -3px;
   transition: all 0.15s;
 }
-.reset-btn:hover { border-color: var(--border2); color: var(--text); }
-
-.output {
-  height: 130px; overflow-y: auto;
-  border-top: 1px solid var(--border);
-  padding: 12px 16px;
-  font-family: var(--mono); font-size: 11.5px; line-height: 1.7;
-  background: var(--bg2); flex-shrink: 0;
+.nav-btn:hover { color: #fff; }
+.nav-btn.active { color: #fff; border-bottom-color: var(--purple-mid); }
+.save-indicator {
+  margin-left: auto; padding-left: 16px; flex-shrink: 0;
+  font-size: 11px; color: rgba(255,255,255,0.4);
+  display: flex; align-items: center; gap: 5px; white-space: nowrap;
 }
-.output::-webkit-scrollbar { width: 3px; }
-.output::-webkit-scrollbar-thumb { background: var(--border2); }
-.out-idle { color: var(--text3); }
-.out-pass { color: var(--green); }
-.out-fail { color: var(--red); }
-.out-err  { color: var(--amber); }
-.out-sum  { color: var(--text2); margin-top: 6px; font-size: 11px; }
+.save-dot { width: 6px; height: 6px; border-radius: 50%; background: #3dd68c; }
 
-/* ── MOBILE ── */
-@media (max-width: 768px) {
-  .menu-btn { display: block; }
-  .sidebar {
-    position: fixed; top: 0; left: 0; height: 100%;
-    transform: translateX(-100%);
-    box-shadow: 4px 0 24px rgba(0,0,0,0.5);
-  }
-  .sidebar.open { transform: translateX(0); }
-  .overlay {
-    display: none; position: fixed; inset: 0;
-    background: rgba(0,0,0,0.6); z-index: 15;
-  }
-  .overlay.show { display: block; }
-  .left-pane { display: none; }
-  .nav-btn.prev-btn { display: none; }
-  .save-pill { display: none; }
+/* ── HERO ── */
+.hero {
+  background: var(--navy);
+  padding: 48px 24px 40px;
+  text-align: center;
 }
-
-@media (max-width: 480px) {
-  .topbar { padding: 10px 12px; gap: 8px; }
-  .prob-title { font-size: 13px; }
-  textarea#code { font-size: 12px; padding: 14px; }
-  .output { height: 110px; font-size: 11px; }
+.hero-label {
+  font-size: 10px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase;
+  color: var(--purple-mid); margin-bottom: 12px;
 }
-
-/* ── OVERLAY (mobile sidebar close) ── */
-.overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 15; }
-.overlay.show { display: block; }
+.hero-title {
+  font-family: var(--serif); font-size: clamp(28px, 6vw, 48px);
+  font-weight: 700; color: #fff; line-height: 1.25; margin-bottom: 8px;
+}
+.hero-sub {
+  font-size: 14px; color: rgba(255,255,255,0.5); margin-bottom: 24px;
+}
+.hero-quote {
+  max-width: 560px; margin: 0 auto;
+  font-size: 13px; color: rgba(255,255,255,0.6); line-height: 1.8;
+  border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px;
+}
 
 /* ── PROGRESS BAR ── */
-.progress-bar {
-  height: 2px; background: var(--border);
-  flex-shrink: 0;
+.progress-wrap {
+  background: var(--white); border-bottom: 1px solid var(--gray-line);
+  padding: 14px 24px; display: flex; align-items: center; gap: 14px;
+}
+.progress-label { font-size: 12px; color: var(--text2); white-space: nowrap; }
+.progress-track {
+  flex: 1; height: 4px; background: var(--gray-line);
+  border-radius: 2px; overflow: hidden;
 }
 .progress-fill {
-  height: 100%; background: var(--accent);
-  transition: width 0.4s cubic-bezier(.4,0,.2,1);
+  height: 100%; background: var(--blue);
+  border-radius: 2px; transition: width 0.4s ease;
+}
+.progress-pct { font-size: 12px; font-weight: 700; color: var(--blue); white-space: nowrap; }
+
+/* ── SECTIONS ── */
+.section { display: none; max-width: 760px; margin: 0 auto; padding: 32px 20px 80px; }
+.section.active { display: block; }
+
+/* ── PART HEADER ── */
+.part-header {
+  background: var(--blue); color: #fff;
+  border-radius: 12px; padding: 28px 28px 24px;
+  margin-bottom: 28px;
+}
+.part-num {
+  font-size: 10px; font-weight: 700; letter-spacing: .15em; text-transform: uppercase;
+  color: var(--purple-mid); margin-bottom: 8px;
+}
+.part-title { font-family: var(--serif); font-size: 22px; font-weight: 700; line-height: 1.3; }
+.part-desc { font-size: 13px; color: rgba(255,255,255,0.7); margin-top: 10px; line-height: 1.7; }
+
+/* ── MISSION CARD ── */
+.mission-card {
+  background: var(--white); border-radius: 12px;
+  border: 1px solid var(--gray-line);
+  margin-bottom: 20px; overflow: hidden;
+}
+.mission-head {
+  background: var(--purple-light);
+  padding: 18px 24px;
+  display: flex; align-items: flex-start; gap: 14px;
+  border-bottom: 1px solid var(--purple-mid);
+}
+.mission-num {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--blue); color: #fff;
+  font-size: 13px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; font-family: var(--serif);
+}
+.mission-info {}
+.mission-tag {
+  font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--purple); margin-bottom: 3px;
+}
+.mission-title { font-size: 16px; font-weight: 700; color: var(--navy); }
+.mission-subtitle { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+.mission-body { padding: 20px 24px; }
+
+/* ── PRINCIPLE BOX ── */
+.principle {
+  background: var(--navy); color: #fff;
+  border-radius: 8px; padding: 14px 18px;
+  margin-bottom: 20px;
+}
+.principle-label {
+  font-size: 9px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--purple-mid); margin-bottom: 5px;
+}
+.principle-text { font-size: 13px; line-height: 1.65; }
+
+/* ── QUESTION ── */
+.question-block { margin-bottom: 20px; }
+.question-label {
+  display: inline-flex; align-items: center; gap: 8px;
+  margin-bottom: 8px;
+}
+.q-badge {
+  font-size: 10px; font-weight: 700; padding: 2px 8px;
+  border-radius: 20px; background: var(--blue); color: #fff;
+}
+.q-badge.mission-badge { background: var(--navy); }
+.question-text { font-size: 13px; color: var(--text2); line-height: 1.65; }
+textarea.answer {
+  width: 100%; min-height: 80px; resize: vertical;
+  border: 1px solid var(--gray-line); border-radius: 8px;
+  padding: 12px 14px; margin-top: 8px;
+  font-family: var(--sans); font-size: 13px; color: var(--text);
+  background: #fafafa; line-height: 1.7;
+  transition: border-color 0.15s, background 0.15s;
+  outline: none;
+}
+textarea.answer:focus {
+  border-color: var(--blue); background: #fff;
+  box-shadow: 0 0 0 3px rgba(43,53,184,0.08);
+}
+textarea.answer.mission-field { min-height: 100px; background: var(--purple-light); }
+textarea.answer.mission-field:focus { background: #fff; }
+
+/* ── GOAL TABLE ── */
+.goal-section {
+  background: var(--white); border-radius: 12px;
+  border: 1px solid var(--gray-line);
+  margin-bottom: 20px; overflow: hidden;
+}
+.goal-head {
+  background: var(--navy); color: #fff;
+  padding: 16px 24px;
+}
+.goal-head-title { font-size: 14px; font-weight: 700; }
+.goal-head-sub { font-size: 12px; color: rgba(255,255,255,0.6); margin-top: 3px; }
+.goal-row {
+  border-bottom: 1px solid var(--gray-line);
+  padding: 16px 24px;
+  display: grid; grid-template-columns: 80px 1fr 1fr; gap: 16px;
+  align-items: start;
+}
+.goal-row:last-child { border-bottom: none; }
+.goal-type {
+  font-size: 11px; font-weight: 700; color: var(--white);
+  background: var(--blue); padding: 4px 8px; border-radius: 6px;
+  text-align: center;
+}
+.goal-period { font-size: 11px; color: var(--text2); margin-top: 6px; text-align: center; }
+.goal-col-label { font-size: 10px; font-weight: 700; color: var(--text3); margin-bottom: 5px; letter-spacing: .05em; text-transform: uppercase; }
+
+/* ── DECLARATION ── */
+.declaration {
+  background: var(--white); border-radius: 12px;
+  border: 2px solid var(--blue);
+  padding: 28px 28px 24px; margin-bottom: 20px;
+}
+.declaration-title {
+  font-family: var(--serif); font-size: 18px; font-weight: 700;
+  color: var(--navy); margin-bottom: 16px; text-align: center;
+}
+.declaration-text {
+  font-size: 13px; color: var(--text2); line-height: 1.9;
+  text-align: center; margin-bottom: 20px;
+}
+.declaration-sign {
+  display: flex; gap: 20px; align-items: flex-end;
+  border-top: 1px solid var(--gray-line); padding-top: 16px;
+  flex-wrap: wrap;
+}
+.sign-field { flex: 1; min-width: 120px; }
+.sign-label { font-size: 11px; color: var(--text3); margin-bottom: 6px; }
+input.sign-input {
+  width: 100%; border: none; border-bottom: 1px solid var(--gray-line);
+  padding: 6px 0; font-family: var(--sans); font-size: 14px;
+  color: var(--text); background: none; outline: none;
+  transition: border-color 0.15s;
+}
+input.sign-input:focus { border-bottom-color: var(--blue); }
+
+/* ── CHAPTER CARD (2부) ── */
+.chapter-card {
+  background: var(--white); border-radius: 12px;
+  border: 1px solid var(--gray-line);
+  margin-bottom: 20px; overflow: hidden;
+}
+.chapter-head {
+  padding: 18px 24px;
+  background: var(--purple-light);
+  border-bottom: 1px solid var(--purple-mid);
+  display: flex; align-items: center; gap: 14px;
+}
+.chapter-num {
+  font-family: var(--serif); font-size: 28px; font-weight: 700;
+  color: var(--blue); line-height: 1;
+}
+.chapter-title { font-size: 16px; font-weight: 700; color: var(--navy); }
+.chapter-sub { font-size: 12px; color: var(--text2); margin-top: 2px; }
+.chapter-body { padding: 20px 24px; }
+.sub-section { margin-bottom: 20px; }
+.sub-title {
+  font-size: 13px; font-weight: 700; color: var(--blue);
+  margin-bottom: 8px; display: flex; align-items: center; gap: 6px;
+}
+.sub-title::before {
+  content: ''; display: block; width: 3px; height: 14px;
+  background: var(--blue); border-radius: 2px;
+}
+.sub-desc { font-size: 12px; color: var(--text2); line-height: 1.7; margin-bottom: 8px; }
+
+/* ── INTRO CARD ── */
+.intro-card {
+  background: var(--white); border-radius: 12px;
+  border: 1px solid var(--gray-line);
+  padding: 24px; margin-bottom: 20px;
+}
+.intro-title { font-family: var(--serif); font-size: 18px; font-weight: 700; color: var(--navy); margin-bottom: 12px; }
+.intro-steps { list-style: none; }
+.intro-steps li {
+  padding: 10px 0; border-bottom: 1px solid var(--gray-line);
+  font-size: 13px; color: var(--text2); line-height: 1.65;
+  display: flex; gap: 12px; align-items: flex-start;
+}
+.intro-steps li:last-child { border-bottom: none; }
+.step-num {
+  font-size: 11px; font-weight: 700; color: var(--white);
+  background: var(--blue); width: 22px; height: 22px;
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; margin-top: 1px;
+}
+
+/* ── MOBILE ── */
+@media (max-width: 600px) {
+  .section { padding: 24px 14px 80px; }
+  .mission-head { padding: 14px 18px; }
+  .mission-body { padding: 16px 18px; }
+  .goal-row { grid-template-columns: 1fr; gap: 10px; }
+  .chapter-body { padding: 16px 18px; }
 }
 </style>
 </head>
 <body>
 
-<div class="overlay" id="overlay"></div>
+<!-- TOP NAV -->
+<nav class="topnav" id="topnav">
+  <div class="nav-logo">오리지널 코드</div>
+  <button class="nav-btn active" data-section="intro">시작하기</button>
+  <button class="nav-btn" data-section="part1">1부 — 코드 찾기</button>
+  <button class="nav-btn" data-section="part2">2부 — 콘텐츠 확장</button>
+  <button class="nav-btn" data-section="declare">선언 & 목표</button>
+  <div class="save-indicator">
+    <span class="save-dot" id="saveDot"></span>
+    <span id="saveLabel">저장됨</span>
+  </div>
+</nav>
 
-<div class="app">
-  <!-- SIDEBAR -->
-  <div class="sidebar" id="sidebar">
-    <div class="sb-head">
-      <div class="sb-logo">JS Workbook</div>
-      <div class="sb-title">알고리즘 &<br>자료구조</div>
-      <div class="sb-stats">
-        <div class="stat"><b id="statDone">0</b> 완료</div>
-        <div class="stat"><b id="statTotal">0</b> 전체</div>
-      </div>
-    </div>
-    <div class="topic-list" id="topicList"></div>
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-label">MY ORIGINAL CODE</div>
+  <div class="hero-title">나의 오리지널 코드<br>워크북</div>
+  <div class="hero-sub">지은이 오은환</div>
+  <div class="hero-quote">
+    이 워크북은 단순히 빈칸을 채우는 노트가 아닙니다.<br>
+    당신 안에 잠들어 있는 오리지널 코드를 깨우고,<br>
+    그것을 세상이 열광하는 시스템으로 구축하는 프로세스입니다.
+  </div>
+</div>
+
+<!-- PROGRESS -->
+<div class="progress-wrap">
+  <span class="progress-label">작성 진행률</span>
+  <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  <span class="progress-pct" id="progressPct">0%</span>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!-- SECTION: 시작하기 -->
+<!-- ══════════════════════════════════════ -->
+<div class="section active" id="sec-intro">
+  <div class="intro-card">
+    <div class="intro-title">마이 오리지널 코드 사용법</div>
+    <ul class="intro-steps">
+      <li><span class="step-num">1</span>책을 읽으며 떠오른 생각, 바로 실천해 보고 싶은 아이디어를 각 질문 옆에 적어보세요.</li>
+      <li><span class="step-num">2</span>책의 핵심 내용을 나의 콘텐츠에 접목, 적용하여 발행할 콘텐츠를 기획해 보세요.</li>
+      <li><span class="step-num">3</span>책과 워크북의 질문에 답하며 실행까지 꼭 해보세요.</li>
+    </ul>
   </div>
 
-  <!-- MAIN -->
-  <div class="main">
-    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
-    <div class="topbar">
-      <button class="menu-btn" id="menuBtn" aria-label="메뉴">☰</button>
-      <span class="prob-title" id="probTitle"></span>
-      <span class="diff-badge" id="diffBadge"></span>
-      <button class="nav-btn prev-btn" id="prevBtn">← 이전</button>
-      <button class="nav-btn" id="nextBtn">다음 →</button>
-      <span class="save-pill" id="savePill">● 저장됨</span>
-    </div>
-
-    <div class="body">
-      <!-- LEFT -->
-      <div class="left-pane" id="leftPane">
-        <div>
-          <div class="section-label">문제 설명</div>
-          <div class="prob-desc" id="probDesc"></div>
+  <div class="mission-card">
+    <div class="mission-body" style="padding:24px">
+      <div class="question-block">
+        <div class="question-label">
+          <span class="q-badge mission-badge">나의 목표</span>
         </div>
-        <div id="examplesWrap"></div>
-        <div>
-          <button class="hint-toggle" id="hintToggle">💡 힌트 보기</button>
-          <div class="hint-box" id="hintBox"></div>
-        </div>
-      </div>
-
-      <!-- RIGHT -->
-      <div class="right-pane">
-        <div class="editor-wrap">
-          <textarea id="code" spellcheck="false" autocorrect="off" autocapitalize="off"></textarea>
-        </div>
-        <div class="run-bar">
-          <button class="run-btn" id="runBtn">▶ 실행</button>
-          <button class="reset-btn" id="resetBtn">초기화</button>
-        </div>
-        <div class="output" id="output">
-          <span class="out-idle">▶ 실행 버튼을 눌러 테스트하세요</span>
-        </div>
+        <div class="question-text">나의 콘텐츠가 존재하는 이유 — 내 콘텐츠를 통해 세상(타인)에게 전하고 싶은 궁극적인 가치는 무엇인가요?</div>
+        <textarea class="answer mission-field" data-key="goal_statement" placeholder='"나는 _____________을(를) 통해 _____________을(를) 돕는 사람입니다."'></textarea>
       </div>
     </div>
+  </div>
+
+  <div style="text-align:center; margin-top:24px">
+    <button onclick="goSection('part1')" style="background:var(--blue);color:#fff;border:none;padding:14px 32px;border-radius:8px;font-family:var(--sans);font-size:14px;font-weight:700;cursor:pointer;">1부 시작하기 →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!-- SECTION: 1부 -->
+<!-- ══════════════════════════════════════ -->
+<div class="section" id="sec-part1">
+  <div class="part-header">
+    <div class="part-num">1부</div>
+    <div class="part-title">내 오리지널 코드 찾기</div>
+    <div class="part-desc">당신 안에 잠들어 있는 오리지널 코드를 데이터로 추출하고, 세상과 공명하는 시스템으로 구축하는 6가지 미션입니다.</div>
+  </div>
+
+  <!-- 미션 1 -->
+  <div class="mission-card">
+    <div class="mission-head">
+      <div class="mission-num">1</div>
+      <div class="mission-info">
+        <div class="mission-tag">미션 1 · 본질</div>
+        <div class="mission-title">페르소나 너머의 진심을 대면하다</div>
+        <div class="mission-subtitle">"사람은 상품이 아니라 당신(진심)을 삽니다."</div>
+      </div>
+    </div>
+    <div class="mission-body">
+      <div class="principle">
+        <div class="principle-label">핵심 요약</div>
+        <div class="principle-text">시장은 이제 화려한 포장에 속지 않습니다. 당신의 가장 강력한 무기는 완벽함이 아니라, 타인과 연결될 수 있는 날것의 진실함입니다.</div>
+      </div>
+      <div class="question-block">
+        <div class="question-label"><span class="q-badge">Step 1</span></div>
+        <div class="question-text">당신이 가진 가장 날것의 경험(성공 혹은 실패)은 무엇인가요?</div>
+        <textarea class="answer" data-key="m1_step1" placeholder="솔직하게 적어보세요..."></textarea>
+      </div>
+      <div class="question-block">
+        <div class="question-label"><span class="q-badge">Step 2</span></div>
+        <div class="question-text">당신의 콘텐츠나 이야기를 접한 사람들이 어떤 감정(울컥함, 기쁨, 동지애)을 느끼기를 원하나요?</div>
+        <textarea class="answer" data-key="m1_step2" placeholder="원하는 감정 반응을 적어보세요..."></textarea>
+      </div>
+      <div class="question-block">
+        <div class="question-label"><span class="q-badge mission-badge">Mission</span></div>
+        <div class="question-text">"사람들은 상품이 아니라 사람을 산다"라는 원칙 아래, 당신이 줄 수 있는 '무형의 신뢰'는 무엇일지 한 문장으로 정의해 보세요.</div>
+        <textarea class="answer mission-field" data-key="m1_mission" placeholder="한 문장으로 정의해보세요..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- 미션 2 -->
+  <div class="mission-card">
+    <div class="mission-head">
+      <div class="mission-num">2</div>
+      <div class="mission-info">
+        <div class="mission-tag">미션 2 · 추출</div>
+        <div class="mission-title">나의 서사를 '데이터'로 코딩하다</div>
+        <div class="mission-subtitle">"성공은 우연이 아니라, 발견되기를 기다리는 데이터입니다."</div>
+      </div>
+    </div>
+    <div class="mission-body">
+      <div class="principle">
+        <div class="principle-label">핵심 요약</div>
+        <div class="principle-text">특히 스스로 '결핍'이라 느꼈던 지점은 타인에게 가장 강력한 해결책이 되는 오리지널 소스입니다. 본능적으로 해오던 일을 이성적인 데이터로 분석할 때 복제 불가능한 당신만의 '코드'가 추출됩니다.</div>
+      </div>
+      <div class="question-block">
+        <div class="question-label"><span class="q-badge">Step 1</span></div>
+        <div class="question-text">과거 당신의 글, 말, 행동 중 타인이 유독 열광하거나 질문을 던졌던 지점은 어디인가요?</div>
+        <textarea class="answer" data-key="m2_step1" placeholder="타인의 반응이 뜨거웠던 순간을 적어보세요..."></textarea>
+      </div>
+      <div class="question-block">
+        <div class="question-label"><span class="q-badge">Step 2</span></div>
+        <div class="question-text">당신이 겪은 '결핍(예: 경단녀, 비전공자)'이 어떻게 타인에게 해결책이 될 수 있을까요?</div>
+        <textarea class="answer" data-key="m2_step2" placeholder="나의 결핍이 타인의 해결책이 되는 방식을 적어보세요..."></textarea>
+      </div>
+      <div class="question-block">
+        <div class="question-label"><span class="q-badge mission-badge">Mission</span></div>
+        <div class="question-text">흩어져 있던 당신의 경험을 키워드 몇 가지로 적어보세요. 그것이 당신의 첫 번째 오리지널 코드입니다.</div>
+        <textarea class="answer mission-field" data-key="m2_mission" placeholder="키워드 3~5개로 나의 오리지널 코드를 적어보세요..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- 미션 3 -->
+  <div class="mission-card">
+    <div class="mission-head">
+      <div class="mission-num">3</div>
+      <div class="mission-info">
+        <div class="mission-tag">미션 3 · 설계</div>
+        <div class="mission-title">타인 사고력으로 '주파수'를 맞추다</div>
+        <div class="mission-subtitle">"내가 하고 싶은 말을 그냥 하지 마세요. 상대방의 언어로 번역해서 건네세요."</div>
+      </div>
+    </div>
+    <div class="mission-body">
+      <div class="principle">
+        <div class="principle-label">핵심 요약</div>
+        <div class="principle-text">브랜딩은 나의 자랑이 아니라 타인의 고통에 응답하는 과정입니다. 당신의 메시지가 그들의 고민과 공명할 때 강력한 팬덤이 형성됩니다.</div>
+      </div>
+      <div class="question-block">
+        <div class="question-label"><span class="q-badge">Step 1</span></div>
+        <div class="question-text">당신의 도움을 간절히 기다리는 그 사람이 밤잠을 설치며 고민하는 진짜 문제는 무엇인가요?</div>
+        <textarea class="answer" data-key="m3_step1" placeholder="타깃의 진짜 고민을 적어보세요..."></textarea>
+      </div>
+      <div class="question-block">
+        <div class="question-label"><span class="q-badge">Step 2</span></div>
+        <div class="question-text">나의 경험이 타깃의 고통을 어떻게 기쁨이나 안도로 바꿀 수 있을지 적어보세요.</div>
+        <textarea class="answer" data-key="m3_step2" placeholder="고통 → 기쁨의 전환 과정을 적어보세요..."></textarea>
+      </div>
+      <div class="question-block">
+        <div class="question-label"><span class="q-badge mission-badge">Mission</span></div>
+        <div class="question-text">당신의 코드를 타깃의 언어로 번역한 한 줄의 헤드카피를 작성해 보세요.</div>
+        <textarea class="answer mission-field" data-key="m3_mission" placeholder="한 줄 헤드카피를 작성해보세요..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- 미션 4 -->
+  <div class="mission-card">
+    <div class="mission-head">
+      <div class="mission-num">4</div>
+      <div class="mission-info">
+        <div class="mission-tag">미션 4 · 구현</div>
+        <div class="mission-title">끌림을 '구매'로 연결하다</div>
+        <div class="mission-subtitle">"보이는 것과 선택받는 것은 다릅니다."</div>
+      </div>
+    </div>
+    <div class="mission-body">
+      <div class="principle">
+        <div class="principle-label">핵심 요약</div>
+        <div class="principle-text">노출만으로는 충분하지 않습니다. 전문성으로 인정받고, 인간적인 매력으로 가까워지세요. '이 사람처럼 되고 싶다'는 끌림이 가장 자연스러운 구매의 시작입니다.</div>
+      </div>
+      <div class="question-block">
+        <div class="question-label"><span class="q-badge">Step 1</span></div>
+        <div class="question-text">당신의 전문성 사이에 배치할 인간적인 매력(라이프스타일, 가치관)은 무엇인가요?</div>
+        <textarea class="answer" data-key="m4_step1" placeholder="나의 인간적인 매력 포인트를 적어보세요..."></textarea>
+      </div>
+      <div class="question-block">
+        <div class="question-label"><span class="q-badge">Step 2</span></div>
+        <div class="question-text">독자가 당신을 처음 발견하고(인지), 좋아하게 되고(호감), 결국 구매하기까지(확신), 어떤 콘텐츠로 표현하면 좋을지 경로를 설계해 보세요.</div>
+        <textarea class="answer" data-key="m4_step2" placeholder="인지 → 호감 → 확신 콘텐츠 경로를 설계해보세요..."></textarea>
+      </div>
+      <div class="question-block">
+        <div class="question-label"><span class="q-badge mission-badge">Mission</span></div>
+        <div class="question-text">오늘 바로 실행할 수 있는 '신뢰 구축 콘텐츠' 하나를 기획해 보세요.</div>
+        <textarea class="answer mission-field" data-key="m4_mission" placeholder="오늘 바로 실행할 콘텐츠 아이디어를 적어보세요..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- 미션 5 -->
+  <div class="mission-card">
+    <div class="mission-head">
+      <div class="mission-num">5</div>
+      <div class="mission-info">
+        <div class="mission-tag">미션 5 · 확장</div>
+        <div class="mission-title">'곱셈'의 시스템을 만들다</div>
+        <div class="mission-subtitle">"매번 새로 만드는 사람에서, 한 번 해 놓은 일이 계속 일하는 구조로 가세요."</div>
+      </div>
+    </div>
+    <div class="mission-body">
+      <div class="principle">
+        <div class="principle-label">핵심 요약</div>
+        <div class="principle-text">한 번 만든 것이 시간이 지나도 사람을 데려오고, 내가 쉬는 동안에도 신뢰를 쌓아주는 구조를 설계하세요. 덧셈이 아니라 곱셈으로 자라는 시스템, 그것이 진짜 성장입니다.</div>
+      </div>
+      <div class="question-block">
+        <div class="question-label"><span class="q-badge">Step 1</span></div>
+        <div class="question-text">지금 하고 있는 일 중 '내가 없어도 돌아가는 시스템'으로 바꿀 수 있는 것은 무엇인지 적어보세요.</div>
+        <textarea class="answer" data-key="m5_step1" placeholder="자동화/시스템화할 수 있는 일을 적어보세요..."></textarea>
+      </div>
+      <div class="question-block">
+        <div class="question-label"><span class="q-badge">Step 2</span></div>
+        <div class="question-text">내 채널에서 발행한 지 한 달이 지났는데도 여전히 누군가 좋아요를 누르거나 질문을 남기는 효자 콘텐츠는 무엇인가요? 그 콘텐츠가 해결해 준 독자의 고민은 무엇이었나요?</div>
+        <textarea class="answer" data-key="m5_step2" placeholder="롱런하는 콘텐츠와 그 이유를 적어보세요..."></textarea>
+      </div>
+      <div class="question-block">
+        <div class="question-label"><span class="q-badge mission-badge">Mission</span></div>
+        <div class="question-text">나의 오리지널 코드가 수익으로 확장되는 한 문장을 완성하세요.<br><small style="color:var(--text3)">예: 나는 [무료 또는 저가형 상품]으로 문턱을 낮춰 사람을 모으고, [메인 서비스]로 실력을 증명하며, [고단가 프로그램]으로 고객의 삶을 완전히 변화시키겠다.</small></div>
+        <textarea class="answer mission-field" data-key="m5_mission" placeholder="나의 수익 확장 문장을 완성해보세요..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- 미션 6 -->
+  <div class="mission-card">
+    <div class="mission-head">
+      <div class="mission-num">6</div>
+      <div class="mission-info">
+        <div class="mission-tag">미션 6 · 가속</div>
+        <div class="mission-title">AI, 나의 '슈퍼 어시스턴트'와 협업하다</div>
+        <div class="mission-subtitle">"AI가 강해질수록, 인간은 본질에 더 집중해야 합니다."</div>
+      </div>
+    </div>
+    <div class="mission-body">
+      <div class="principle">
+        <div class="principle-label">핵심 요약</div>
+        <div class="principle-text">AI는 당신의 도구일 뿐, 대체재가 아닙니다. 반복적인 업무는 AI에게 맡기고, 당신은 더 좋은 질문을 던지고 더 깊은 맥락을 읽어내는 일에 집중하세요.</div>
+      </div>
+      <div class="question-block">
+        <div class="question-label"><span class="q-badge">Step 1</span></div>
+        <div class="question-text">당신의 철학을 AI에게 학습시키기 위해 던져야 할 가장 본질적인 데이터는 무엇인가요?</div>
+        <textarea class="answer" data-key="m6_step1" placeholder="AI에게 전달할 나의 핵심 철학/데이터를 적어보세요..."></textarea>
+      </div>
+      <div class="question-block">
+        <div class="question-label"><span class="q-badge">Step 2</span></div>
+        <div class="question-text">오늘 콘텐츠에서 다룰 주제 중에서 AI는 절대 알 수 없는 나만 알고 있는 에피소드나 나만의 독특한 관점을 적어보세요.</div>
+        <textarea class="answer" data-key="m6_step2" placeholder="나만 알고 있는 에피소드나 관점을 적어보세요..."></textarea>
+      </div>
+      <div class="question-block">
+        <div class="question-label"><span class="q-badge mission-badge">Mission</span></div>
+        <div class="question-text">내 생각을 한눈에 들어오게 정리해 줄 '황금 프롬프트'를 만들어 보세요.<br><small style="color:var(--text3)">예: 너는 지금부터 [나의 정체성]야. 내가 준 [나만의 에피소드]를 바탕으로, [핵심 가치]가 느껴지는 말투로 [검색 키워드]에 대한 콘텐츠 초안을 제안해 줘.</small></div>
+        <textarea class="answer mission-field" data-key="m6_mission" placeholder="나만의 황금 프롬프트를 작성해보세요..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div style="text-align:center; margin-top:8px">
+    <button onclick="goSection('part2')" style="background:var(--blue);color:#fff;border:none;padding:14px 32px;border-radius:8px;font-family:var(--sans);font-size:14px;font-weight:700;cursor:pointer;">2부로 이동 →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!-- SECTION: 2부 -->
+<!-- ══════════════════════════════════════ -->
+<div class="section" id="sec-part2">
+  <div class="part-header">
+    <div class="part-num">2부</div>
+    <div class="part-title">내 오리지널 코드를 콘텐츠로 확장시키기</div>
+    <div class="part-desc">발견한 오리지널 코드를 실제 콘텐츠와 시스템으로 연결하는 4개의 실전 챕터입니다.</div>
+  </div>
+
+  <!-- 챕터 1 -->
+  <div class="chapter-card">
+    <div class="chapter-head">
+      <div class="chapter-num">1</div>
+      <div>
+        <div class="chapter-title">내 이야기의 '첫 번째 관객' 정의하기</div>
+        <div class="chapter-sub">관계와 공명 — 단 한 사람과의 대화에서 콘텐츠가 시작됩니다</div>
+      </div>
+    </div>
+    <div class="chapter-body">
+      <div class="sub-section">
+        <div class="sub-title">지인과의 대화 테마</div>
+        <div class="sub-desc">평소 좋아하는 지인들에게 즐겁게 들려줄 수 있는 나만의 이야기는 무엇인가요?</div>
+        <textarea class="answer" data-key="c1_talk" placeholder="자연스럽게 이야기하게 되는 주제를 적어보세요..."></textarea>
+      </div>
+      <div class="sub-section">
+        <div class="sub-title">구체적 페르소나 설정</div>
+        <div class="sub-desc">내 이야기를 가장 즐겁게 들어주는 사람을 한 명 떠올려 보세요.(이름, 나와의 관계, 나이, 성격, 평소 나누는 대화의 성격 등)</div>
+        <textarea class="answer" data-key="c1_persona" placeholder="구체적인 한 사람을 묘사해보세요..."></textarea>
+      </div>
+      <div class="sub-section">
+        <div class="sub-title">결핍과 고통 분석</div>
+        <div class="sub-desc">그 사람이 현재 가장 필요로 하는 것은 무엇인가요? 내가 무엇을 해결해 줄 때 가장 속 시원해할까요?</div>
+        <textarea class="answer" data-key="c1_pain" placeholder="타깃의 핵심 결핍과 고통을 적어보세요..."></textarea>
+      </div>
+      <div class="sub-section">
+        <div class="sub-title">나의 매력 자산</div>
+        <div class="sub-desc">주변 사람들이 나에게 자주 묻는 질문, 자주 들은 칭찬을 적어보고, 어떤 콘텐츠로 만들면 좋을지 구상해 보세요.</div>
+        <textarea class="answer" data-key="c1_asset" placeholder="나의 매력 자산과 콘텐츠 아이디어를 적어보세요..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- 챕터 2 -->
+  <div class="chapter-card">
+    <div class="chapter-head">
+      <div class="chapter-num">2</div>
+      <div>
+        <div class="chapter-title">알고리즘과 시의성을 잡는 콘텐츠 설계</div>
+        <div class="chapter-sub">전략적 구성 — 지금 이 순간 사람들의 시선을 잡으세요</div>
+      </div>
+    </div>
+    <div class="chapter-body">
+      <div class="sub-section">
+        <div class="sub-title">시의성 연결고리</div>
+        <div class="sub-desc">요즘 유행하는 트렌드, 뉴스 이슈, 계절, 특별한 날을 활용해 콘텐츠 도입부를 기획해 보세요.</div>
+        <textarea class="answer" data-key="c2_timing" placeholder="지금 연결할 수 있는 시의성 키워드를 적어보세요..."></textarea>
+      </div>
+      <div class="sub-section">
+        <div class="sub-title">콘텐츠 믹스</div>
+        <div class="sub-desc">내가 발행할 비상업적 콘텐츠(공감/정보)와 상업적 콘텐츠(수익화)의 리스트를 제목 위주로 작성해 보세요.</div>
+        <textarea class="answer" data-key="c2_mix" placeholder="비상업적 콘텐츠 제목 3개, 상업적 콘텐츠 제목 3개를 적어보세요..."></textarea>
+      </div>
+      <div class="sub-section">
+        <div class="sub-title">상업적 핵심가치</div>
+        <div class="sub-desc">기획하고 있는 상업적 콘텐츠가 고객에게 주게 될 확실한 이득은 무엇인가요?</div>
+        <textarea class="answer" data-key="c2_value" placeholder="고객이 얻는 명확한 이득을 적어보세요..."></textarea>
+      </div>
+      <div class="sub-section">
+        <div class="sub-title">클릭을 부르는 기획</div>
+        <div class="sub-desc">미래에 발행할 콘텐츠의 제목과 섬네일을 구상해 보세요. 선택받기 위해 어떤 장치를 넣으면 좋을지 적어보세요.</div>
+        <textarea class="answer" data-key="c2_click" placeholder="제목 후보와 섬네일 아이디어를 적어보세요..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- 챕터 3 -->
+  <div class="chapter-card">
+    <div class="chapter-head">
+      <div class="chapter-num">3</div>
+      <div>
+        <div class="chapter-title">지속 가능한 운영 시스템 구축하기</div>
+        <div class="chapter-sub">채널과 분석 — 감이 아닌 데이터로 말하세요</div>
+      </div>
+    </div>
+    <div class="chapter-body">
+      <div class="sub-section">
+        <div class="sub-title">메인 채널 확정</div>
+        <div class="sub-desc">현재 운영 중인 SNS들을 나열하고, 가장 집중할 메인 채널과 그 운영 목적을 작성해 보세요.</div>
+        <textarea class="answer" data-key="c3_channel" placeholder="운영 채널 목록과 메인 채널 선정 이유를 적어보세요..."></textarea>
+      </div>
+      <div class="sub-section">
+        <div class="sub-title">데이터 기준점 세팅</div>
+        <div class="sub-desc">메인 채널의 통계/분석 탭에서 중요 지표들의 현재 수치를 기록하세요. 이 지표들을 어떻게 개선할지 계획을 세워보세요.</div>
+        <textarea class="answer" data-key="c3_data" placeholder="현재 팔로워 수, 평균 조회수, 저장률 등 주요 지표와 개선 계획을 적어보세요..."></textarea>
+      </div>
+      <div class="sub-section">
+        <div class="sub-title">발행 시스템 설계</div>
+        <div class="sub-desc">내 구독자들이 주로 활동하는 시간과 경쟁 채널의 발행 시간을 적어 보고, 발행 골든 타임을 정해 보세요.</div>
+        <textarea class="answer" data-key="c3_schedule" placeholder="발행 요일, 시간, 주기를 정해보세요..."></textarea>
+      </div>
+      <div class="sub-section">
+        <div class="sub-title">브랜드 일관성 점검</div>
+        <div class="sub-desc">내 닉네임, 프로필 사진, 소개글, 채널 메인 등이 하나의 브랜드로서 일관되게 느껴지나요? 개선이 필요한 부분을 적어보세요.</div>
+        <textarea class="answer" data-key="c3_brand" placeholder="브랜드 일관성 점검 결과와 개선 사항을 적어보세요..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- 챕터 4 -->
+  <div class="chapter-card">
+    <div class="chapter-head">
+      <div class="chapter-num">4</div>
+      <div>
+        <div class="chapter-title">선택받는 언어와 포맷 수집하기</div>
+        <div class="chapter-sub">실전 카피라이팅 — 먼저 다가가 소통하는 마음이 성장을 앞당깁니다</div>
+      </div>
+    </div>
+    <div class="chapter-body">
+      <div class="sub-section">
+        <div class="sub-title">벤치마킹</div>
+        <div class="sub-desc">최근 인상 깊게 봐서 잊히지 않는 타인의 카피를 세 개 이상 적어보세요. 내 채널에서 활용할 수 있게 변경해 보세요.</div>
+        <textarea class="answer" data-key="c4_bench" placeholder="인상 깊은 카피 3개와 나만의 버전을 적어보세요..."></textarea>
+      </div>
+      <div class="sub-section">
+        <div class="sub-title">숏폼 포맷 아카이빙</div>
+        <div class="sub-desc">릴스, 쇼츠 등에서 나도 만들 수 있겠다고 생각되는 포맷 세 가지를 찾아서 적고, 내 채널에서 활용할 수 있게 변경해 보세요.</div>
+        <textarea class="answer" data-key="c4_format" placeholder="참고할 숏폼 포맷 3가지와 나만의 적용 방법을 적어보세요..."></textarea>
+      </div>
+      <div class="sub-section">
+        <div class="sub-title">롤모델 계정 분석</div>
+        <div class="sub-desc">상업적이지만 자꾸 방문하게 되는 계정 세 곳을 적고, 그들이 고객에게 주는 핵심가치와 매력 포인트를 분석해 보세요.</div>
+        <textarea class="answer" data-key="c4_role" placeholder="롤모델 계정 3개와 핵심 매력 포인트를 적어보세요..."></textarea>
+      </div>
+      <div class="sub-section">
+        <div class="sub-title">목표 및 소통 계획</div>
+        <div class="sub-desc">콘텐츠 발행 후 타깃과 소통할 구체적인 방법(소통 시간, 답글 원칙 등)을 정해서 적어보세요.</div>
+        <textarea class="answer" data-key="c4_comm" placeholder="소통 시간, 답글 방식, 소통 원칙을 적어보세요..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div style="text-align:center; margin-top:8px">
+    <button onclick="goSection('declare')" style="background:var(--blue);color:#fff;border:none;padding:14px 32px;border-radius:8px;font-family:var(--sans);font-size:14px;font-weight:700;cursor:pointer;">선언 & 목표로 이동 →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!-- SECTION: 선언 & 목표 -->
+<!-- ══════════════════════════════════════ -->
+<div class="section" id="sec-declare">
+  <div class="part-header">
+    <div class="part-num">마지막 미션</div>
+    <div class="part-title">오리지널 코드 선언 & 목표</div>
+    <div class="part-desc">막연한 꿈이 아닌, 실천 가능한 숫자로 미래를 코딩하세요.</div>
+  </div>
+
+  <div class="declaration">
+    <div class="declaration-title">오리지널 코드 선언</div>
+    <div class="declaration-text">
+      "나는 나의 오리지널 코드를 발견하며,<br>
+      타인과 비교하기보다<br>
+      어제의 나보다 한 걸음 더 나아가는 것에 집중하겠습니다.<br>
+      나의 진심이 담긴 콘텐츠가<br>
+      누군가의 삶에 닿아 의미 있는 변화를 일으킬 것을 기대하며,<br>
+      나의 오리지널 코드를<br>
+      품격 있게 세상에 표현해 나갈 것을 약속합니다."
+    </div>
+    <div class="declaration-sign">
+      <div class="sign-field">
+        <div class="sign-label">날짜</div>
+        <input class="sign-input" type="text" data-key="sign_date" placeholder="20__ 년 __ 월 __ 일">
+      </div>
+      <div class="sign-field">
+        <div class="sign-label">성함 (서명)</div>
+        <input class="sign-input" type="text" data-key="sign_name" placeholder="이름을 적어주세요">
+      </div>
+    </div>
+  </div>
+
+  <!-- 목표 테이블 -->
+  <div class="goal-section">
+    <div class="goal-head">
+      <div class="goal-head-title">나의 목표 로드맵</div>
+      <div class="goal-head-sub">실천 가능한 숫자와 계획으로 미래를 코딩하세요</div>
+    </div>
+
+    <div class="goal-row">
+      <div>
+        <div class="goal-type">단기</div>
+        <div class="goal-period">지금부터<br>3개월</div>
+      </div>
+      <div>
+        <div class="goal-col-label">핵심 목표</div>
+        <textarea class="answer" data-key="goal_short_target" placeholder="예: 나의 오리지널 코드를 담은 콘텐츠 10개 발행" style="min-height:70px"></textarea>
+      </div>
+      <div>
+        <div class="goal-col-label">실행 계획</div>
+        <textarea class="answer" data-key="goal_short_plan" placeholder="구체적인 실행 방법을 적어보세요" style="min-height:70px"></textarea>
+      </div>
+    </div>
+
+    <div class="goal-row">
+      <div>
+        <div class="goal-type">중기</div>
+        <div class="goal-period">1년 이내</div>
+      </div>
+      <div>
+        <div class="goal-col-label">핵심 목표</div>
+        <textarea class="answer" data-key="goal_mid_target" placeholder="예: '이 사람 콘텐츠는 다르다'는 반응이 오는 채널 만들기" style="min-height:70px"></textarea>
+      </div>
+      <div>
+        <div class="goal-col-label">실행 계획</div>
+        <textarea class="answer" data-key="goal_mid_plan" placeholder="구체적인 실행 방법을 적어보세요" style="min-height:70px"></textarea>
+      </div>
+    </div>
+
+    <div class="goal-row">
+      <div>
+        <div class="goal-type">장기</div>
+        <div class="goal-period">3년 뒤<br>나의 모습</div>
+      </div>
+      <div>
+        <div class="goal-col-label">핵심 목표</div>
+        <textarea class="answer" data-key="goal_long_target" placeholder="예: 내 콘텐츠로 삶이 바뀌었다는 사람을 직접 만나기" style="min-height:70px"></textarea>
+      </div>
+      <div>
+        <div class="goal-col-label">실행 계획</div>
+        <textarea class="answer" data-key="goal_long_plan" placeholder="구체적인 실행 방법을 적어보세요" style="min-height:70px"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div style="text-align:center; margin-top:24px; padding:24px; background:var(--white); border-radius:12px; border:1px solid var(--gray-line)">
+    <div style="font-size:13px; color:var(--text2); margin-bottom:12px">모든 답변은 이 기기에 자동 저장됩니다.</div>
+    <button onclick="goSection('intro')" style="background:var(--navy);color:#fff;border:none;padding:12px 28px;border-radius:8px;font-family:var(--sans);font-size:13px;font-weight:700;cursor:pointer;margin-right:10px">← 처음으로</button>
+    <button onclick="goSection('part1')" style="background:var(--blue);color:#fff;border:none;padding:12px 28px;border-radius:8px;font-family:var(--sans);font-size:13px;font-weight:700;cursor:pointer;">1부 다시 보기</button>
   </div>
 </div>
 
 <script>
-const PROBLEMS = [
-  {
-    id:'two-sum', topic:'배열', title:'두 수의 합', diff:'easy',
-    desc:'정수 배열 nums와 정수 target이 주어졌을 때, 합이 target이 되는 두 수의 인덱스를 배열로 반환하세요. 각 입력에는 정확히 하나의 해답이 존재하며, 동일한 요소를 두 번 사용할 수 없습니다.',
-    examples:[
-      {input:'nums=[2,7,11,15], target=9', output:'[0,1]'},
-      {input:'nums=[3,2,4], target=6',     output:'[1,2]'}
-    ],
-    hint:'해시맵(객체)을 사용하면 O(n)으로 풀 수 있어요. 각 숫자를 순회하면서 target - num이 맵에 있는지 확인하세요.',
-    fnName:'twoSum',
-    starter:`function twoSum(nums, target) {\n  // 여기에 코드를 작성하세요\n\n}`,
-    tests:[
-      {args:[[2,7,11,15],9], expected:[0,1]},
-      {args:[[3,2,4],6],     expected:[1,2]},
-      {args:[[3,3],6],       expected:[0,1]}
-    ]
-  },
-  {
-    id:'valid-parens', topic:'스택', title:'유효한 괄호', diff:'easy',
-    desc:'괄호 문자로만 이루어진 문자열 s가 주어졌을 때 유효한지 판단하세요. 여는 괄호는 같은 종류의 닫는 괄호로, 올바른 순서로 닫혀야 합니다.',
-    examples:[
-      {input:'s="()"',      output:'true'},
-      {input:'s="()[]{}"',  output:'true'},
-      {input:'s="(]"',      output:'false'}
-    ],
-    hint:'스택(배열)을 활용하세요. 여는 괄호는 push, 닫는 괄호가 나오면 pop해서 매칭되는지 확인합니다.',
-    fnName:'isValid',
-    starter:`function isValid(s) {\n  // 여기에 코드를 작성하세요\n\n}`,
-    tests:[
-      {args:['()'],     expected:true},
-      {args:['()[]{}'], expected:true},
-      {args:['(]'],     expected:false},
-      {args:['{[]}'],   expected:true}
-    ]
-  },
-  {
-    id:'reverse-ll', topic:'링크드 리스트', title:'연결 리스트 뒤집기', diff:'medium',
-    desc:'단일 연결 리스트의 head가 주어졌을 때, 리스트를 뒤집고 반전된 리스트를 반환하세요. ListNode 클래스는 스타터 코드에 포함되어 있습니다.',
-    examples:[
-      {input:'head=[1,2,3,4,5]', output:'[5,4,3,2,1]'},
-      {input:'head=[1,2]',       output:'[2,1]'}
-    ],
-    hint:'prev, curr 두 포인터를 사용하세요. curr.next를 임시 저장 후 prev를 향하도록 바꾸고, 두 포인터를 앞으로 이동합니다.',
-    fnName:'reverseList',
-    starter:`class ListNode {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction reverseList(head) {\n  // 여기에 코드를 작성하세요\n\n}`,
-    tests:[{
-      label:'[1→2→3→4→5] → [5→4→3→2→1]',
-      fn:(f)=>{
-        const head = {val:1,next:{val:2,next:{val:3,next:{val:4,next:{val:5,next:null}}}}};
-        let r=f(head), arr=[];
-        while(r){arr.push(r.val);r=r.next;}
-        return JSON.stringify(arr)==='[5,4,3,2,1]';
-      }
-    },{
-      label:'[1→2] → [2→1]',
-      fn:(f)=>{
-        const head={val:1,next:{val:2,next:null}};
-        let r=f(head),arr=[];
-        while(r){arr.push(r.val);r=r.next;}
-        return JSON.stringify(arr)==='[2,1]';
-      }
-    }]
-  },
-  {
-    id:'max-depth', topic:'트리', title:'이진 트리 최대 깊이', diff:'easy',
-    desc:'이진 트리의 root 노드가 주어졌을 때 최대 깊이를 반환하세요. 최대 깊이는 루트 노드에서 가장 먼 리프 노드까지의 노드 수입니다.',
-    examples:[
-      {input:'root=[3,9,20,null,null,15,7]', output:'3'},
-      {input:'root=[1,null,2]',              output:'2'}
-    ],
-    hint:'재귀를 사용하세요. 왼쪽과 오른쪽 서브트리의 최대 깊이 중 더 큰 값 + 1을 반환합니다.',
-    fnName:'maxDepth',
-    starter:`function maxDepth(root) {\n  // 여기에 코드를 작성하세요\n\n}`,
-    tests:[{
-      label:'깊이 3인 트리',
-      fn:(f)=>{
-        const t={val:3,left:{val:9,left:null,right:null},right:{val:20,left:{val:15,left:null,right:null},right:{val:7,left:null,right:null}}};
-        return f(t)===3;
-      }
-    },{
-      label:'null → 0',
-      fn:(f)=>f(null)===0
-    }]
-  },
-  {
-    id:'binary-search', topic:'이진 탐색', title:'이진 탐색', diff:'easy',
-    desc:'오름차순으로 정렬된 정수 배열 nums와 정수 target이 주어졌을 때 target의 인덱스를 반환하세요. 없으면 -1을 반환합니다. 시간복잡도 O(log n).',
-    examples:[
-      {input:'nums=[-1,0,3,5,9,12], target=9',  output:'4'},
-      {input:'nums=[-1,0,3,5,9,12], target=2',  output:'-1'}
-    ],
-    hint:'left, right 포인터를 배열 양 끝에 두고, mid=(left+right)>>1 로 계산해 범위를 절반씩 줄이세요.',
-    fnName:'search',
-    starter:`function search(nums, target) {\n  // 여기에 코드를 작성하세요\n\n}`,
-    tests:[
-      {args:[[-1,0,3,5,9,12],9],  expected:4},
-      {args:[[-1,0,3,5,9,12],2],  expected:-1},
-      {args:[[5],5],              expected:0}
-    ]
-  },
-  {
-    id:'merge-sort', topic:'정렬', title:'병합 정렬 구현', diff:'hard',
-    desc:'병합 정렬(Merge Sort)을 직접 구현하세요. 정수 배열 arr를 받아 오름차순으로 정렬된 새 배열을 반환합니다. 시간복잡도 O(n log n).',
-    examples:[
-      {input:'arr=[38,27,43,3,9,82,10]', output:'[3,9,10,27,38,43,82]'},
-      {input:'arr=[5,2,4,6,1,3]',        output:'[1,2,3,4,5,6]'}
-    ],
-    hint:'분할(반으로 나누기) → 정복(재귀 정렬) → 병합(두 정렬된 배열 합치기) 세 단계로 구현하세요.',
-    fnName:'mergeSort',
-    starter:`function mergeSort(arr) {\n  // 여기에 코드를 작성하세요\n\n}`,
-    tests:[
-      {args:[[38,27,43,3,9,82,10]], expected:[3,9,10,27,38,43,82]},
-      {args:[[5,2,4,6,1,3]],       expected:[1,2,3,4,5,6]},
-      {args:[[1]],                 expected:[1]}
-    ]
-  },
-  {
-    id:'bfs', topic:'그래프', title:'BFS 최단 경로', diff:'medium',
-    desc:'무방향 그래프의 인접 리스트와 시작 노드 start, 목표 노드 end가 주어졌을 때 BFS를 사용해 최단 경로의 길이를 반환하세요. 경로가 없으면 -1을 반환합니다.',
-    examples:[
-      {input:'graph={0:[1,2],1:[0,3],2:[0,3],3:[1,2]}, start=0, end=3', output:'2'},
-      {input:'start=end',                                                 output:'0'}
-    ],
-    hint:'큐(배열+shift)와 방문 집합(Set)을 쓰세요. 큐에 [노드, 거리] 쌍을 넣고 레벨별로 탐색합니다.',
-    fnName:'shortestPath',
-    starter:`function shortestPath(graph, start, end) {\n  // 여기에 코드를 작성하세요\n\n}`,
-    tests:[
-      {args:[{0:[1,2],1:[0,3],2:[0,3],3:[1,2]},0,3], expected:2},
-      {args:[{0:[1],1:[0]},0,0],                      expected:0}
-    ]
-  }
-];
-
-const STORAGE_KEY = 'wb_js_algo_v2';
-let state = { current:0, codes:{}, status:{} };
+const STORAGE_KEY = 'original_code_wb_v1';
+let data = {};
+let saveTimer;
 
 function load() {
-  try { const s = JSON.parse(localStorage.getItem(STORAGE_KEY)); if(s&&s.codes) state=s; } catch(e){}
-}
-let saveTimer;
-function scheduleSave() {
-  const el = document.getElementById('savePill');
-  el.textContent = '○ 저장 중...'; el.style.color = 'var(--text3)';
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(()=>{
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      el.textContent = '● 저장됨'; el.style.color = 'var(--green)';
-      setTimeout(()=>{ el.textContent='● 저장됨'; el.style.color='var(--text3)'; }, 1500);
-    } catch(e) { el.textContent='저장 실패'; el.style.color='var(--red)'; }
-  }, 700);
-}
-
-function renderSidebar() {
-  const tl = document.getElementById('topicList');
-  tl.innerHTML = '';
-  const groups = {};
-  PROBLEMS.forEach((p,i)=>{ if(!groups[p.topic]) groups[p.topic]=[]; groups[p.topic].push({...p,idx:i}); });
-  Object.entries(groups).forEach(([topic,probs])=>{
-    const lbl = document.createElement('div');
-    lbl.className = 'topic-group-label';
-    lbl.textContent = topic;
-    tl.appendChild(lbl);
-    probs.forEach(p=>{
-      const st = state.status[p.id];
-      const el = document.createElement('div');
-      el.className = 'topic-item' + (p.idx===state.current?' active':'');
-      el.innerHTML = `<span class="ti-dot${st==='pass'?' done':st==='fail'?' fail':''}"></span><span class="ti-name">${p.title}</span><span class="ti-badge ${p.diff}">${p.diff==='easy'?'쉬움':p.diff==='medium'?'중간':'어려움'}</span>`;
-      el.onclick = ()=>{ state.current=p.idx; renderAll(); closeSidebar(); };
-      tl.appendChild(el);
-    });
-  });
-  const done = Object.values(state.status).filter(v=>v==='pass').length;
-  document.getElementById('statDone').textContent = done;
-  document.getElementById('statTotal').textContent = PROBLEMS.length;
-  document.getElementById('progressFill').style.width = (done/PROBLEMS.length*100).toFixed(1)+'%';
-}
-
-function renderProblem() {
-  const p = PROBLEMS[state.current];
-  document.getElementById('probTitle').textContent = p.title;
-  const b = document.getElementById('diffBadge');
-  b.textContent = p.diff==='easy'?'쉬움':p.diff==='medium'?'중간':'어려움';
-  b.className = 'diff-badge '+p.diff;
-  document.getElementById('probDesc').textContent = p.desc;
-  const ew = document.getElementById('examplesWrap');
-  ew.innerHTML = '';
-  p.examples.forEach((ex,i)=>{
-    ew.innerHTML += `<div style="margin-bottom:8px"><div class="section-label">예시 ${i+1}</div><div class="ex-block"><div class="ex-io">입력: <span>${ex.input}</span><br>출력: <span>${ex.output}</span></div></div></div>`;
-  });
-  document.getElementById('hintBox').textContent = p.hint;
-  document.getElementById('hintBox').style.display = 'none';
-  document.getElementById('hintToggle').textContent = '💡 힌트 보기';
-  document.getElementById('code').value = state.codes[p.id] !== undefined ? state.codes[p.id] : p.starter;
-  document.getElementById('output').innerHTML = '<span class="out-idle">▶ 실행 버튼을 눌러 테스트하세요</span>';
-}
-
-function renderAll() { renderSidebar(); renderProblem(); }
-
-/* ── EVENTS ── */
-document.getElementById('code').addEventListener('input', e=>{
-  state.codes[PROBLEMS[state.current].id] = e.target.value;
-  scheduleSave();
-});
-
-document.getElementById('hintToggle').addEventListener('click', ()=>{
-  const box = document.getElementById('hintBox');
-  const btn = document.getElementById('hintToggle');
-  const show = box.style.display === 'none' || !box.style.display;
-  box.style.display = show ? 'block' : 'none';
-  btn.textContent = show ? '💡 힌트 숨기기' : '💡 힌트 보기';
-});
-
-document.getElementById('resetBtn').addEventListener('click', ()=>{
-  const p = PROBLEMS[state.current];
-  document.getElementById('code').value = p.starter;
-  state.codes[p.id] = p.starter;
-  scheduleSave();
-});
-
-document.getElementById('prevBtn').addEventListener('click', ()=>{
-  if(state.current > 0){ state.current--; renderAll(); }
-});
-document.getElementById('nextBtn').addEventListener('click', ()=>{
-  if(state.current < PROBLEMS.length-1){ state.current++; renderAll(); }
-});
-
-function closeSidebar() {
-  document.getElementById('sidebar').classList.remove('open');
-  document.getElementById('overlay').classList.remove('show');
-}
-document.getElementById('menuBtn').addEventListener('click', ()=>{
-  document.getElementById('sidebar').classList.toggle('open');
-  document.getElementById('overlay').classList.toggle('show');
-});
-document.getElementById('overlay').addEventListener('click', closeSidebar);
-
-/* ── RUN ── */
-document.getElementById('runBtn').addEventListener('click', ()=>{
-  const p = PROBLEMS[state.current];
-  const code = document.getElementById('code').value;
-  const out = document.getElementById('output');
-  out.innerHTML = '';
   try {
-    const fn = new Function(code + `\nreturn typeof ${p.fnName}!=='undefined'?${p.fnName}:undefined;`)();
-    if(!fn){ out.innerHTML='<span class="out-err">⚠ 함수를 찾을 수 없어요. 함수명을 확인하세요.</span>'; return; }
-    let pass=0, fail=0;
-    p.tests.forEach((test,i)=>{
-      let ok, label, detail='';
-      if(test.fn){
-        ok = test.fn(fn);
-        label = test.label || `테스트 ${i+1}`;
-      } else {
-        const result = fn(...test.args);
-        ok = JSON.stringify(result)===JSON.stringify(test.expected);
-        label = `테스트 ${i+1}`;
-        detail = ` → ${JSON.stringify(result)} (기대: ${JSON.stringify(test.expected)})`;
-      }
-      const el = document.createElement('div');
-      el.className = ok ? 'out-pass' : 'out-fail';
-      el.textContent = (ok?'✓ ':'✗ ') + label + detail;
-      out.appendChild(el);
-      ok ? pass++ : fail++;
-    });
-    const sum = document.createElement('div');
-    sum.className = 'out-sum';
-    sum.textContent = `${pass} / ${pass+fail} 통과`;
-    out.appendChild(sum);
-    state.status[p.id] = fail===0 ? 'pass' : 'fail';
-    scheduleSave();
-    renderSidebar();
-  } catch(e) {
-    out.innerHTML = `<span class="out-err">오류: ${e.message}</span>`;
-  }
-});
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) data = JSON.parse(raw);
+  } catch(e) {}
+}
 
-/* ── KEYBOARD SHORTCUT (Ctrl/Cmd+Enter) ── */
-document.getElementById('code').addEventListener('keydown', e=>{
-  if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){ e.preventDefault(); document.getElementById('runBtn').click(); }
-});
+function scheduleSave() {
+  const dot = document.getElementById('saveDot');
+  const lbl = document.getElementById('saveLabel');
+  dot.style.background = '#fbbf24';
+  lbl.textContent = '저장 중...';
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      dot.style.background = '#3dd68c';
+      lbl.textContent = '저장됨';
+    } catch(e) {
+      dot.style.background = '#f87171';
+      lbl.textContent = '저장 실패';
+    }
+    updateProgress();
+  }, 600);
+}
 
+function updateProgress() {
+  const all = document.querySelectorAll('[data-key]');
+  const filled = [...all].filter(el => (el.value || '').trim().length > 0).length;
+  const pct = Math.round(filled / all.length * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressPct').textContent = pct + '%';
+}
+
+function goSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  document.querySelector(`[data-section="${id}"]`).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Init
 load();
-renderAll();
+
+// Bind inputs
+document.querySelectorAll('[data-key]').forEach(el => {
+  const key = el.dataset.key;
+  if (data[key]) el.value = data[key];
+  el.addEventListener('input', e => {
+    data[key] = e.target.value;
+    scheduleSave();
+  });
+});
+
+// Nav
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => goSection(btn.dataset.section));
+});
+
+updateProgress();
 </script>
 </body>
 </html>
