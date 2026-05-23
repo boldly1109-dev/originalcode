@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JS 알고리즘 워크북</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Syne:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0e0e10;
+  --bg2: #16161a;
+  --bg3: #1e1e24;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.13);
+  --text: #e8e8f0;
+  --text2: #8888a0;
+  --text3: #555568;
+  --accent: #7c6fcd;
+  --accent2: #a89fe8;
+  --green: #3dd68c;
+  --red: #f87171;
+  --amber: #fbbf24;
+  --easy: #3dd68c;
+  --med: #fbbf24;
+  --hard: #f87171;
+  --mono: 'JetBrains Mono', monospace;
+  --sans: 'Syne', sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--sans); }
+
+/* ── LAYOUT ── */
+.app { display: flex; height: 100dvh; overflow: hidden; }
+.sidebar {
+  width: 260px; flex-shrink: 0;
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  transition: transform 0.28s cubic-bezier(.4,0,.2,1);
+  z-index: 20;
+}
+.main { flex: 1; display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+
+/* ── SIDEBAR HEADER ── */
+.sb-head {
+  padding: 20px 20px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.sb-logo {
+  font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--accent2); margin-bottom: 4px;
+}
+.sb-title { font-size: 18px; font-weight: 700; color: var(--text); line-height: 1.2; }
+.sb-stats { margin-top: 10px; display: flex; gap: 10px; }
+.stat { font-size: 11px; color: var(--text2); }
+.stat b { color: var(--text); font-weight: 500; }
+
+/* ── TOPIC LIST ── */
+.topic-list { flex: 1; overflow-y: auto; padding: 8px 0; }
+.topic-list::-webkit-scrollbar { width: 3px; }
+.topic-list::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+.topic-group-label {
+  font-size: 9px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--text3); padding: 12px 20px 4px;
+}
+.topic-item {
+  padding: 9px 20px; cursor: pointer;
+  display: flex; align-items: center; gap: 10px;
+  transition: background 0.15s;
+}
+.topic-item:hover { background: rgba(255,255,255,0.04); }
+.topic-item.active { background: rgba(124,111,205,0.15); }
+.topic-item.active .ti-name { color: var(--accent2); }
+.ti-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; background: var(--border2); }
+.ti-dot.done { background: var(--green); }
+.ti-dot.fail { background: var(--red); }
+.ti-name { font-size: 13px; color: var(--text); flex: 1; }
+.ti-badge {
+  font-size: 9px; font-weight: 700; padding: 2px 7px; border-radius: 20px;
+  letter-spacing: .04em;
+}
+.ti-badge.easy { background: rgba(61,214,140,.12); color: var(--easy); }
+.ti-badge.med  { background: rgba(251,191,36,.12); color: var(--med); }
+.ti-badge.hard { background: rgba(248,113,113,.12); color: var(--hard); }
+
+/* ── TOP BAR ── */
+.topbar {
+  padding: 12px 16px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px; flex-shrink: 0;
+  background: var(--bg2);
+}
+.menu-btn {
+  display: none; background: none; border: none; cursor: pointer;
+  color: var(--text2); font-size: 20px; padding: 2px 6px; border-radius: 6px;
+  line-height: 1;
+}
+.prob-title { flex: 1; font-size: 14px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.diff-badge {
+  font-size: 10px; font-weight: 700; padding: 3px 10px; border-radius: 20px; flex-shrink: 0;
+}
+.diff-badge.easy { background: rgba(61,214,140,.12); color: var(--easy); }
+.diff-badge.med  { background: rgba(251,191,36,.12); color: var(--med); }
+.diff-badge.hard { background: rgba(248,113,113,.12); color: var(--hard); }
+.nav-btn {
+  background: none; border: 1px solid var(--border2); color: var(--text2);
+  font-size: 12px; font-family: var(--sans); padding: 5px 12px; border-radius: 7px;
+  cursor: pointer; flex-shrink: 0; transition: all 0.15s;
+}
+.nav-btn:hover { border-color: var(--accent); color: var(--accent2); }
+.save-pill {
+  font-size: 11px; color: var(--text3); flex-shrink: 0;
+  display: flex; align-items: center; gap: 4px;
+}
+
+/* ── BODY ── */
+.body { flex: 1; display: flex; min-height: 0; overflow: hidden; }
+
+/* ── LEFT PANE ── */
+.left-pane {
+  width: 260px; flex-shrink: 0;
+  border-right: 1px solid var(--border);
+  overflow-y: auto; padding: 18px;
+  display: flex; flex-direction: column; gap: 14px;
+}
+.left-pane::-webkit-scrollbar { width: 3px; }
+.left-pane::-webkit-scrollbar-thumb { background: var(--border2); }
+.section-label {
+  font-size: 9px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--text3); margin-bottom: 6px;
+}
+.prob-desc { font-size: 12.5px; color: var(--text2); line-height: 1.7; }
+.ex-block {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 8px; padding: 10px 12px;
+}
+.ex-io {
+  font-family: var(--mono); font-size: 11px; color: var(--text2); line-height: 1.7;
+}
+.ex-io span { color: var(--text); }
+.hint-toggle {
+  background: none; border: 1px solid var(--border2);
+  color: var(--text2); font-size: 12px; font-family: var(--sans);
+  padding: 7px 12px; border-radius: 8px; cursor: pointer;
+  text-align: left; display: flex; align-items: center; gap: 6px;
+  transition: all 0.15s; width: 100%;
+}
+.hint-toggle:hover { border-color: var(--accent); color: var(--accent2); }
+.hint-box {
+  font-size: 12px; color: var(--text2); line-height: 1.65;
+  background: rgba(124,111,205,0.08);
+  border-left: 2px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  padding: 10px 12px;
+  display: none;
+}
+
+/* ── RIGHT PANE ── */
+.right-pane { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.editor-wrap { flex: 1; position: relative; min-height: 0; }
+textarea#code {
+  width: 100%; height: 100%; resize: none;
+  border: none; outline: none;
+  background: var(--bg); color: var(--text);
+  font-family: var(--mono); font-size: 13px; line-height: 1.75;
+  padding: 18px; tab-size: 2;
+  caret-color: var(--accent2);
+}
+textarea#code::selection { background: rgba(124,111,205,0.3); }
+
+.run-bar {
+  padding: 10px 14px; border-top: 1px solid var(--border);
+  display: flex; gap: 8px; align-items: center;
+  background: var(--bg2); flex-shrink: 0;
+}
+.run-btn {
+  background: var(--accent); color: #fff;
+  border: none; font-family: var(--sans); font-size: 13px; font-weight: 700;
+  padding: 8px 18px; border-radius: 8px; cursor: pointer;
+  display: flex; align-items: center; gap: 6px;
+  transition: background 0.15s, transform 0.1s;
+}
+.run-btn:hover { background: var(--accent2); color: var(--bg); }
+.run-btn:active { transform: scale(0.97); }
+.reset-btn {
+  background: none; border: 1px solid var(--border2);
+  color: var(--text2); font-family: var(--sans); font-size: 12px;
+  padding: 7px 14px; border-radius: 8px; cursor: pointer;
+  transition: all 0.15s;
+}
+.reset-btn:hover { border-color: var(--border2); color: var(--text); }
+
+.output {
+  height: 130px; overflow-y: auto;
+  border-top: 1px solid var(--border);
+  padding: 12px 16px;
+  font-family: var(--mono); font-size: 11.5px; line-height: 1.7;
+  background: var(--bg2); flex-shrink: 0;
+}
+.output::-webkit-scrollbar { width: 3px; }
+.output::-webkit-scrollbar-thumb { background: var(--border2); }
+.out-idle { color: var(--text3); }
+.out-pass { color: var(--green); }
+.out-fail { color: var(--red); }
+.out-err  { color: var(--amber); }
+.out-sum  { color: var(--text2); margin-top: 6px; font-size: 11px; }
+
+/* ── MOBILE ── */
+@media (max-width: 768px) {
+  .menu-btn { display: block; }
+  .sidebar {
+    position: fixed; top: 0; left: 0; height: 100%;
+    transform: translateX(-100%);
+    box-shadow: 4px 0 24px rgba(0,0,0,0.5);
+  }
+  .sidebar.open { transform: translateX(0); }
+  .overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.6); z-index: 15;
+  }
+  .overlay.show { display: block; }
+  .left-pane { display: none; }
+  .nav-btn.prev-btn { display: none; }
+  .save-pill { display: none; }
+}
+
+@media (max-width: 480px) {
+  .topbar { padding: 10px 12px; gap: 8px; }
+  .prob-title { font-size: 13px; }
+  textarea#code { font-size: 12px; padding: 14px; }
+  .output { height: 110px; font-size: 11px; }
+}
+
+/* ── OVERLAY (mobile sidebar close) ── */
+.overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 15; }
+.overlay.show { display: block; }
+
+/* ── PROGRESS BAR ── */
+.progress-bar {
+  height: 2px; background: var(--border);
+  flex-shrink: 0;
+}
+.progress-fill {
+  height: 100%; background: var(--accent);
+  transition: width 0.4s cubic-bezier(.4,0,.2,1);
+}
+</style>
+</head>
+<body>
+
+<div class="overlay" id="overlay"></div>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="sidebar">
+    <div class="sb-head">
+      <div class="sb-logo">JS Workbook</div>
+      <div class="sb-title">알고리즘 &<br>자료구조</div>
+      <div class="sb-stats">
+        <div class="stat"><b id="statDone">0</b> 완료</div>
+        <div class="stat"><b id="statTotal">0</b> 전체</div>
+      </div>
+    </div>
+    <div class="topic-list" id="topicList"></div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    <div class="topbar">
+      <button class="menu-btn" id="menuBtn" aria-label="메뉴">☰</button>
+      <span class="prob-title" id="probTitle"></span>
+      <span class="diff-badge" id="diffBadge"></span>
+      <button class="nav-btn prev-btn" id="prevBtn">← 이전</button>
+      <button class="nav-btn" id="nextBtn">다음 →</button>
+      <span class="save-pill" id="savePill">● 저장됨</span>
+    </div>
+
+    <div class="body">
+      <!-- LEFT -->
+      <div class="left-pane" id="leftPane">
+        <div>
+          <div class="section-label">문제 설명</div>
+          <div class="prob-desc" id="probDesc"></div>
+        </div>
+        <div id="examplesWrap"></div>
+        <div>
+          <button class="hint-toggle" id="hintToggle">💡 힌트 보기</button>
+          <div class="hint-box" id="hintBox"></div>
+        </div>
+      </div>
+
+      <!-- RIGHT -->
+      <div class="right-pane">
+        <div class="editor-wrap">
+          <textarea id="code" spellcheck="false" autocorrect="off" autocapitalize="off"></textarea>
+        </div>
+        <div class="run-bar">
+          <button class="run-btn" id="runBtn">▶ 실행</button>
+          <button class="reset-btn" id="resetBtn">초기화</button>
+        </div>
+        <div class="output" id="output">
+          <span class="out-idle">▶ 실행 버튼을 눌러 테스트하세요</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const PROBLEMS = [
+  {
+    id:'two-sum', topic:'배열', title:'두 수의 합', diff:'easy',
+    desc:'정수 배열 nums와 정수 target이 주어졌을 때, 합이 target이 되는 두 수의 인덱스를 배열로 반환하세요. 각 입력에는 정확히 하나의 해답이 존재하며, 동일한 요소를 두 번 사용할 수 없습니다.',
+    examples:[
+      {input:'nums=[2,7,11,15], target=9', output:'[0,1]'},
+      {input:'nums=[3,2,4], target=6',     output:'[1,2]'}
+    ],
+    hint:'해시맵(객체)을 사용하면 O(n)으로 풀 수 있어요. 각 숫자를 순회하면서 target - num이 맵에 있는지 확인하세요.',
+    fnName:'twoSum',
+    starter:`function twoSum(nums, target) {\n  // 여기에 코드를 작성하세요\n\n}`,
+    tests:[
+      {args:[[2,7,11,15],9], expected:[0,1]},
+      {args:[[3,2,4],6],     expected:[1,2]},
+      {args:[[3,3],6],       expected:[0,1]}
+    ]
+  },
+  {
+    id:'valid-parens', topic:'스택', title:'유효한 괄호', diff:'easy',
+    desc:'괄호 문자로만 이루어진 문자열 s가 주어졌을 때 유효한지 판단하세요. 여는 괄호는 같은 종류의 닫는 괄호로, 올바른 순서로 닫혀야 합니다.',
+    examples:[
+      {input:'s="()"',      output:'true'},
+      {input:'s="()[]{}"',  output:'true'},
+      {input:'s="(]"',      output:'false'}
+    ],
+    hint:'스택(배열)을 활용하세요. 여는 괄호는 push, 닫는 괄호가 나오면 pop해서 매칭되는지 확인합니다.',
+    fnName:'isValid',
+    starter:`function isValid(s) {\n  // 여기에 코드를 작성하세요\n\n}`,
+    tests:[
+      {args:['()'],     expected:true},
+      {args:['()[]{}'], expected:true},
+      {args:['(]'],     expected:false},
+      {args:['{[]}'],   expected:true}
+    ]
+  },
+  {
+    id:'reverse-ll', topic:'링크드 리스트', title:'연결 리스트 뒤집기', diff:'medium',
+    desc:'단일 연결 리스트의 head가 주어졌을 때, 리스트를 뒤집고 반전된 리스트를 반환하세요. ListNode 클래스는 스타터 코드에 포함되어 있습니다.',
+    examples:[
+      {input:'head=[1,2,3,4,5]', output:'[5,4,3,2,1]'},
+      {input:'head=[1,2]',       output:'[2,1]'}
+    ],
+    hint:'prev, curr 두 포인터를 사용하세요. curr.next를 임시 저장 후 prev를 향하도록 바꾸고, 두 포인터를 앞으로 이동합니다.',
+    fnName:'reverseList',
+    starter:`class ListNode {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction reverseList(head) {\n  // 여기에 코드를 작성하세요\n\n}`,
+    tests:[{
+      label:'[1→2→3→4→5] → [5→4→3→2→1]',
+      fn:(f)=>{
+        const head = {val:1,next:{val:2,next:{val:3,next:{val:4,next:{val:5,next:null}}}}};
+        let r=f(head), arr=[];
+        while(r){arr.push(r.val);r=r.next;}
+        return JSON.stringify(arr)==='[5,4,3,2,1]';
+      }
+    },{
+      label:'[1→2] → [2→1]',
+      fn:(f)=>{
+        const head={val:1,next:{val:2,next:null}};
+        let r=f(head),arr=[];
+        while(r){arr.push(r.val);r=r.next;}
+        return JSON.stringify(arr)==='[2,1]';
+      }
+    }]
+  },
+  {
+    id:'max-depth', topic:'트리', title:'이진 트리 최대 깊이', diff:'easy',
+    desc:'이진 트리의 root 노드가 주어졌을 때 최대 깊이를 반환하세요. 최대 깊이는 루트 노드에서 가장 먼 리프 노드까지의 노드 수입니다.',
+    examples:[
+      {input:'root=[3,9,20,null,null,15,7]', output:'3'},
+      {input:'root=[1,null,2]',              output:'2'}
+    ],
+    hint:'재귀를 사용하세요. 왼쪽과 오른쪽 서브트리의 최대 깊이 중 더 큰 값 + 1을 반환합니다.',
+    fnName:'maxDepth',
+    starter:`function maxDepth(root) {\n  // 여기에 코드를 작성하세요\n\n}`,
+    tests:[{
+      label:'깊이 3인 트리',
+      fn:(f)=>{
+        const t={val:3,left:{val:9,left:null,right:null},right:{val:20,left:{val:15,left:null,right:null},right:{val:7,left:null,right:null}}};
+        return f(t)===3;
+      }
+    },{
+      label:'null → 0',
+      fn:(f)=>f(null)===0
+    }]
+  },
+  {
+    id:'binary-search', topic:'이진 탐색', title:'이진 탐색', diff:'easy',
+    desc:'오름차순으로 정렬된 정수 배열 nums와 정수 target이 주어졌을 때 target의 인덱스를 반환하세요. 없으면 -1을 반환합니다. 시간복잡도 O(log n).',
+    examples:[
+      {input:'nums=[-1,0,3,5,9,12], target=9',  output:'4'},
+      {input:'nums=[-1,0,3,5,9,12], target=2',  output:'-1'}
+    ],
+    hint:'left, right 포인터를 배열 양 끝에 두고, mid=(left+right)>>1 로 계산해 범위를 절반씩 줄이세요.',
+    fnName:'search',
+    starter:`function search(nums, target) {\n  // 여기에 코드를 작성하세요\n\n}`,
+    tests:[
+      {args:[[-1,0,3,5,9,12],9],  expected:4},
+      {args:[[-1,0,3,5,9,12],2],  expected:-1},
+      {args:[[5],5],              expected:0}
+    ]
+  },
+  {
+    id:'merge-sort', topic:'정렬', title:'병합 정렬 구현', diff:'hard',
+    desc:'병합 정렬(Merge Sort)을 직접 구현하세요. 정수 배열 arr를 받아 오름차순으로 정렬된 새 배열을 반환합니다. 시간복잡도 O(n log n).',
+    examples:[
+      {input:'arr=[38,27,43,3,9,82,10]', output:'[3,9,10,27,38,43,82]'},
+      {input:'arr=[5,2,4,6,1,3]',        output:'[1,2,3,4,5,6]'}
+    ],
+    hint:'분할(반으로 나누기) → 정복(재귀 정렬) → 병합(두 정렬된 배열 합치기) 세 단계로 구현하세요.',
+    fnName:'mergeSort',
+    starter:`function mergeSort(arr) {\n  // 여기에 코드를 작성하세요\n\n}`,
+    tests:[
+      {args:[[38,27,43,3,9,82,10]], expected:[3,9,10,27,38,43,82]},
+      {args:[[5,2,4,6,1,3]],       expected:[1,2,3,4,5,6]},
+      {args:[[1]],                 expected:[1]}
+    ]
+  },
+  {
+    id:'bfs', topic:'그래프', title:'BFS 최단 경로', diff:'medium',
+    desc:'무방향 그래프의 인접 리스트와 시작 노드 start, 목표 노드 end가 주어졌을 때 BFS를 사용해 최단 경로의 길이를 반환하세요. 경로가 없으면 -1을 반환합니다.',
+    examples:[
+      {input:'graph={0:[1,2],1:[0,3],2:[0,3],3:[1,2]}, start=0, end=3', output:'2'},
+      {input:'start=end',                                                 output:'0'}
+    ],
+    hint:'큐(배열+shift)와 방문 집합(Set)을 쓰세요. 큐에 [노드, 거리] 쌍을 넣고 레벨별로 탐색합니다.',
+    fnName:'shortestPath',
+    starter:`function shortestPath(graph, start, end) {\n  // 여기에 코드를 작성하세요\n\n}`,
+    tests:[
+      {args:[{0:[1,2],1:[0,3],2:[0,3],3:[1,2]},0,3], expected:2},
+      {args:[{0:[1],1:[0]},0,0],                      expected:0}
+    ]
+  }
+];
+
+const STORAGE_KEY = 'wb_js_algo_v2';
+let state = { current:0, codes:{}, status:{} };
+
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(STORAGE_KEY)); if(s&&s.codes) state=s; } catch(e){}
+}
+let saveTimer;
+function scheduleSave() {
+  const el = document.getElementById('savePill');
+  el.textContent = '○ 저장 중...'; el.style.color = 'var(--text3)';
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(()=>{
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      el.textContent = '● 저장됨'; el.style.color = 'var(--green)';
+      setTimeout(()=>{ el.textContent='● 저장됨'; el.style.color='var(--text3)'; }, 1500);
+    } catch(e) { el.textContent='저장 실패'; el.style.color='var(--red)'; }
+  }, 700);
+}
+
+function renderSidebar() {
+  const tl = document.getElementById('topicList');
+  tl.innerHTML = '';
+  const groups = {};
+  PROBLEMS.forEach((p,i)=>{ if(!groups[p.topic]) groups[p.topic]=[]; groups[p.topic].push({...p,idx:i}); });
+  Object.entries(groups).forEach(([topic,probs])=>{
+    const lbl = document.createElement('div');
+    lbl.className = 'topic-group-label';
+    lbl.textContent = topic;
+    tl.appendChild(lbl);
+    probs.forEach(p=>{
+      const st = state.status[p.id];
+      const el = document.createElement('div');
+      el.className = 'topic-item' + (p.idx===state.current?' active':'');
+      el.innerHTML = `<span class="ti-dot${st==='pass'?' done':st==='fail'?' fail':''}"></span><span class="ti-name">${p.title}</span><span class="ti-badge ${p.diff}">${p.diff==='easy'?'쉬움':p.diff==='medium'?'중간':'어려움'}</span>`;
+      el.onclick = ()=>{ state.current=p.idx; renderAll(); closeSidebar(); };
+      tl.appendChild(el);
+    });
+  });
+  const done = Object.values(state.status).filter(v=>v==='pass').length;
+  document.getElementById('statDone').textContent = done;
+  document.getElementById('statTotal').textContent = PROBLEMS.length;
+  document.getElementById('progressFill').style.width = (done/PROBLEMS.length*100).toFixed(1)+'%';
+}
+
+function renderProblem() {
+  const p = PROBLEMS[state.current];
+  document.getElementById('probTitle').textContent = p.title;
+  const b = document.getElementById('diffBadge');
+  b.textContent = p.diff==='easy'?'쉬움':p.diff==='medium'?'중간':'어려움';
+  b.className = 'diff-badge '+p.diff;
+  document.getElementById('probDesc').textContent = p.desc;
+  const ew = document.getElementById('examplesWrap');
+  ew.innerHTML = '';
+  p.examples.forEach((ex,i)=>{
+    ew.innerHTML += `<div style="margin-bottom:8px"><div class="section-label">예시 ${i+1}</div><div class="ex-block"><div class="ex-io">입력: <span>${ex.input}</span><br>출력: <span>${ex.output}</span></div></div></div>`;
+  });
+  document.getElementById('hintBox').textContent = p.hint;
+  document.getElementById('hintBox').style.display = 'none';
+  document.getElementById('hintToggle').textContent = '💡 힌트 보기';
+  document.getElementById('code').value = state.codes[p.id] !== undefined ? state.codes[p.id] : p.starter;
+  document.getElementById('output').innerHTML = '<span class="out-idle">▶ 실행 버튼을 눌러 테스트하세요</span>';
+}
+
+function renderAll() { renderSidebar(); renderProblem(); }
+
+/* ── EVENTS ── */
+document.getElementById('code').addEventListener('input', e=>{
+  state.codes[PROBLEMS[state.current].id] = e.target.value;
+  scheduleSave();
+});
+
+document.getElementById('hintToggle').addEventListener('click', ()=>{
+  const box = document.getElementById('hintBox');
+  const btn = document.getElementById('hintToggle');
+  const show = box.style.display === 'none' || !box.style.display;
+  box.style.display = show ? 'block' : 'none';
+  btn.textContent = show ? '💡 힌트 숨기기' : '💡 힌트 보기';
+});
+
+document.getElementById('resetBtn').addEventListener('click', ()=>{
+  const p = PROBLEMS[state.current];
+  document.getElementById('code').value = p.starter;
+  state.codes[p.id] = p.starter;
+  scheduleSave();
+});
+
+document.getElementById('prevBtn').addEventListener('click', ()=>{
+  if(state.current > 0){ state.current--; renderAll(); }
+});
+document.getElementById('nextBtn').addEventListener('click', ()=>{
+  if(state.current < PROBLEMS.length-1){ state.current++; renderAll(); }
+});
+
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+}
+document.getElementById('menuBtn').addEventListener('click', ()=>{
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('show');
+});
+document.getElementById('overlay').addEventListener('click', closeSidebar);
+
+/* ── RUN ── */
+document.getElementById('runBtn').addEventListener('click', ()=>{
+  const p = PROBLEMS[state.current];
+  const code = document.getElementById('code').value;
+  const out = document.getElementById('output');
+  out.innerHTML = '';
+  try {
+    const fn = new Function(code + `\nreturn typeof ${p.fnName}!=='undefined'?${p.fnName}:undefined;`)();
+    if(!fn){ out.innerHTML='<span class="out-err">⚠ 함수를 찾을 수 없어요. 함수명을 확인하세요.</span>'; return; }
+    let pass=0, fail=0;
+    p.tests.forEach((test,i)=>{
+      let ok, label, detail='';
+      if(test.fn){
+        ok = test.fn(fn);
+        label = test.label || `테스트 ${i+1}`;
+      } else {
+        const result = fn(...test.args);
+        ok = JSON.stringify(result)===JSON.stringify(test.expected);
+        label = `테스트 ${i+1}`;
+        detail = ` → ${JSON.stringify(result)} (기대: ${JSON.stringify(test.expected)})`;
+      }
+      const el = document.createElement('div');
+      el.className = ok ? 'out-pass' : 'out-fail';
+      el.textContent = (ok?'✓ ':'✗ ') + label + detail;
+      out.appendChild(el);
+      ok ? pass++ : fail++;
+    });
+    const sum = document.createElement('div');
+    sum.className = 'out-sum';
+    sum.textContent = `${pass} / ${pass+fail} 통과`;
+    out.appendChild(sum);
+    state.status[p.id] = fail===0 ? 'pass' : 'fail';
+    scheduleSave();
+    renderSidebar();
+  } catch(e) {
+    out.innerHTML = `<span class="out-err">오류: ${e.message}</span>`;
+  }
+});
+
+/* ── KEYBOARD SHORTCUT (Ctrl/Cmd+Enter) ── */
+document.getElementById('code').addEventListener('keydown', e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){ e.preventDefault(); document.getElementById('runBtn').click(); }
+});
+
+load();
+renderAll();
+</script>
+</body>
+</html>
